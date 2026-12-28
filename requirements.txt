@@ -1,0 +1,9 @@
+flask
+chromadb
+sentence-transformers
+langchain-groq
+python-dotenv
+numpy
+pymupdf
+langchain-community
+langchain-text-splitters

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Paper QA — RAG System</title>
+
+    <!-- Editorial & Technical Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+
+    <!-- Markdown, Sanitizer & KaTeX Math -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+    <!-- App Assets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+
+<body>
+    <div class="layout">
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+        <!-- Left Index Rail -->
+        <aside id="sidebar" class="sidebar" aria-label="Corpus and system architecture">
+            <div class="sidebar-header">
+                <div class="brand-block">
+                    <span class="brand-name">Research Paper QA</span>
+                    <span class="brand-desc">Document-grounded RAG system</span>
+                </div>
+                <button type="button" id="close-sidebar-btn" class="text-btn mobile-only" aria-label="Close panel">
+                    Close
+                </button>
+            </div>
+
+            <div class="sidebar-body">
+                <section class="rail-section">
+                    <h2 class="rail-heading">About</h2>
+                    <p class="rail-copy">
+                        Answers questions strictly from two indexed AI research papers. Relevant passages are retrieved from a local vector index, reranked for precision, and cited by page below each response.
+                    </p>
+                </section>
+
+                <section class="rail-section">
+                    <h2 class="rail-heading">Indexed Corpus (2 Papers)</h2>
+                    <ul class="paper-list">
+                        <li>
+                            <div class="paper-title">Attention Is All You Need</div>
+                            <div class="paper-meta">Vaswani et al., 2017 — Transformer architecture and self-attention</div>
+                        </li>
+                        <li>
+                            <div class="paper-title">Retrieval-Augmented Generation for Large Language Models</div>
+                            <div class="paper-meta">Gao et al., 2023 — Naive, Advanced, and Modular RAG survey</div>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="rail-section">
+                    <h2 class="rail-heading">Pipeline Specification</h2>
+                    <dl class="spec-list">
+                        <div class="spec-row">
+                            <dt>Embeddings</dt>
+                            <dd>all-MiniLM-L6-v2</dd>
+                        </div>
+                        <div class="spec-row">
+                            <dt>Vector Store</dt>
+                            <dd>ChromaDB (Cosine + MMR)</dd>
+                        </div>
+                        <div class="spec-row">
+                            <dt>Reranker</dt>
+                            <dd>ms-marco-MiniLM-L-6-v2</dd>
+                        </div>
+                        <div class="spec-row">
+                            <dt>Generator</dt>
+                            <dd>Groq LLM (Context-only)</dd>
+                        </div>
+                    </dl>
+                </section>
+            </div>
+
+            <div class="sidebar-footer">
+                Built with Python, Flask, PyTorch, ChromaDB, and LangChain.
+            </div>
+        </aside>
+
+        <!-- Main Reading & Query Column -->
+        <div class="main-column">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="open-sidebar-btn" class="text-btn mobile-only" aria-label="Open project details">
+                        Corpus &amp; Specs
+                    </button>
+                    <span class="topbar-context">Corpus: Attention Is All You Need &middot; RAG for LLMs</span>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" id="theme-toggle" class="text-btn" aria-label="Switch color theme">
+                        Dark theme
+                    </button>
+                    <span class="topbar-divider" aria-hidden="true"></span>
+                    <button type="button" id="clear-btn" class="text-btn" disabled>
+                        Clear thread
+                    </button>
+                </div>
+            </header>
+
+            <main id="chat-messages" class="chat-stream" aria-live="polite">
+                <!-- Left-aligned Editorial Empty State -->
+                <div id="welcome-view" class="empty-state">
+                    <h1>Query the Transformer &amp; RAG literature.</h1>
+                    <p class="empty-lead">
+                        Ask technical questions about either paper or compare concepts across both. Every answer is generated solely from retrieved PDF chunks, with verifiable page excerpts attached at the bottom.
+                    </p>
+
+                    <div class="examples-block">
+                        <div class="examples-heading">Example queries</div>
+                        <ul class="example-list">
+                            <li>
+                                <button type="button" class="example-item" data-prompt="Explain how scaled dot-product attention and multi-head attention work in the Transformer.">
+                                    <span class="example-text">Explain how scaled dot-product attention and multi-head attention work in the Transformer.</span>
+                                    <span class="example-arrow" aria-hidden="true">&rarr;</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="example-item" data-prompt="Compare Naive RAG, Advanced RAG, and Modular RAG paradigms.">
+                                    <span class="example-text">Compare Naive RAG, Advanced RAG, and Modular RAG paradigms.</span>
+                                    <span class="example-arrow" aria-hidden="true">&rarr;</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="example-item" data-prompt="Why does the Transformer require positional encodings, and how are they formulated?">
+                                    <span class="example-text">Why does the Transformer require positional encodings, and how are they formulated?</span>
+                                    <span class="example-arrow" aria-hidden="true">&rarr;</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="example-item" data-prompt="What retrieval optimization and evaluation methods are discussed in the RAG survey?">
+                                    <span class="example-text">What retrieval optimization and evaluation methods are discussed in the RAG survey?</span>
+                                    <span class="example-arrow" aria-hidden="true">&rarr;</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Grounded Bottom Input Bar -->
+            <footer class="composer-bar">
+                <form id="ask-form" class="composer-form" method="POST">
+                    <textarea
+                        id="question"
+                        name="question"
+                        rows="1"
+                        placeholder="Ask a question from the two indexed research papers..."
+                        autocomplete="off"
+                    ></textarea>
+                    <button type="submit" id="send-btn" class="submit-btn" disabled>
+                        Ask
+                    </button>
+                </form>
+                <div class="composer-meta">
+                    <span>Answers are restricted to indexed paper passages.</span>
+                    <span class="key-hint">Enter to submit &middot; Shift + Enter for newline</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+</body>
+
+</html>
