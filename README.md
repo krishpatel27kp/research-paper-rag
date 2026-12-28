@@ -62,7 +62,7 @@ Research_Paper_RAG/
 
 ```bash
 git clone https://github.com/krishpatel27kp/research-paper-rag
-cd <your-repo-name>
+cd research-paper-rag
 ```
 
 2. **Install dependencies**
