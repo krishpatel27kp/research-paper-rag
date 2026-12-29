@@ -1,7 +1,8 @@
 import logging
 import os
+from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request,url_for
+from flask import Flask, abort, jsonify, render_template, request, send_from_directory
 
 from RAG.pipeline import RAGPipeline
 
@@ -12,10 +13,31 @@ app = Flask(__name__)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 rag_pipeline = RAGPipeline()
 
+PAPERS = {
+    "transformer": {
+        "title": "Attention Is All You Need",
+        "citation": "Vaswani et al., 2017",
+        "filename": "Attention Is All You Need.pdf",
+    },
+    "rag-survey": {
+        "title": "Retrieval-Augmented Generation for Large Language Models",
+        "citation": "Gao et al., 2023",
+        "filename": "Retrieval-Augmented Generation for Large Language Models.pdf",
+    },
+}
+
 
 @app.route("/", methods=["GET"])
 def index():
-    return render_template("index.html")
+    return render_template("index.html", papers=PAPERS)
+
+
+@app.get("/papers/<paper_id>")
+def open_paper(paper_id):
+    paper = PAPERS.get(paper_id)
+    if paper is None:
+        abort(404)
+    return send_from_directory(Path(app.root_path) / "Data" / "PDFs", paper["filename"])
 
 
 @app.route("/ask", methods=["POST"])
