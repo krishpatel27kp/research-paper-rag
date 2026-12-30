@@ -38,7 +38,8 @@ A document-grounded Retrieval-Augmented Generation (RAG) web application that an
 ```text
 Research_Paper_RAG/
 ├── Data/
-│   └── PDFs/                       # Two indexed research papers
+│   ├── PDFs/                    # Two indexed research papers
+│   └── vector_store/            # Pre-built ChromaDB index
 ├── RAG/
 │   ├── __init__.py
 │   └── pipeline.py                 # Embeddings, ChromaDB, MMR, Cross-Encoder, Groq LLM
@@ -49,7 +50,7 @@ Research_Paper_RAG/
 ├── templates/
 │   └── index.html
 ├── app.py                          # Flask server (/ and /ask endpoints)
-├── enhanced_RAG_pipeLine.ipynb     # PDF ingestion, chunking & indexing notebook
+├── README.md                    # Project documentation
 ├── requirements.txt
 ├── .env.example
 └── .gitignore
@@ -78,9 +79,9 @@ Copy `.env.example` to `.env` and add your Groq API key:
 GROQ_API_KEY=your_groq_api_key_here
 ```
 
-4. **Build the vector index**
+4. **Use the pre-built vector index**
 
-Run `enhanced_RAG_pipeLine.ipynb` once to chunk, embed, and store the PDFs inside `Data/vector_store/`.
+The repository includes a pre-built ChromaDB index in `Data/vector_store/` for the two included papers. Use this index for the included corpus; rebuilding it or indexing new PDFs requires an ingestion workflow, which is not provided in this repository.
 
 5. **Run the application**
 
