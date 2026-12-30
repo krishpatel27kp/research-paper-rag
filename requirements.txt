@@ -7,3 +7,4 @@ numpy
 pymupdf
 langchain-community
 langchain-text-splitters
+gunicorn

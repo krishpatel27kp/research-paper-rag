@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, render_template, request, send_from_directory
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
 from RAG.pipeline import RAGPipeline
 
@@ -10,6 +12,11 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    storage_uri="memory://"
+)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 rag_pipeline = RAGPipeline()
 
@@ -41,6 +48,11 @@ def open_paper(paper_id):
 
 
 @app.route("/ask", methods=["POST"])
+@limiter.limit("3 per minute; 10 per hour")
+@limiter.limit(
+    "5 per minute; 60 per day",
+    key_func=lambda: "all-users"
+)
 def ask():
     question = request.form.get("question")
     if question is None:
@@ -59,6 +71,11 @@ def ask():
             {"error": "An internal error occurred while generating the answer."}
         ), 500
 
+@app.errorhandler(429)
+def rate_limit_exceeded(error):
+    return jsonify({
+        "error": "Request limit reached. Please try again after some time."
+    }), 429
 
 if __name__ == "__main__":
     debug_mode = os.getenv("FLASK_DEBUG", "false").lower() == "true"
