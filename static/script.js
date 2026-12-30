@@ -3,9 +3,8 @@ const input = document.querySelector('#question');
 const send = document.querySelector('#send-btn');
 const thread = document.querySelector('#thread');
 const clear = document.querySelector('#clear-btn');
-const heading = document.querySelector('#query-heading');
+const messages = document.querySelector('#messages');
 const suggestions = document.querySelector('#suggestions');
-const about = document.querySelector('#about-dialog');
 const themeToggle = document.querySelector('#theme-toggle');
 const library = new Map(Array.from(document.querySelectorAll('[data-paper]'), link => [link.dataset.paper, link.href]));
 let pending = false;
@@ -22,6 +21,7 @@ function setTheme(theme) {
     const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     themeToggle.setAttribute('aria-label', label);
     themeToggle.title = label;
+    themeToggle.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
 }
 
 try {
@@ -34,29 +34,12 @@ themeToggle.addEventListener('click', () => {
     setTheme(theme);
     try { localStorage.setItem('paper-rag-theme', theme); } catch { /* Theme applies for this visit. */ }
 });
-document.querySelector('#about-btn').addEventListener('click', () => about.showModal());
-about.addEventListener('click', event => {
-    if (event.target !== about) return;
-    const box = about.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
-        about.close();
-    }
-});
 
 function updateComposer() {
     input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    input.style.height = Math.min(input.scrollHeight + 2, 128) + 'px';
     send.disabled = pending || !input.value.trim();
-    clear.disabled = pending;
-    document.querySelector('#send-label').textContent = pending ? 'Searching…' : 'Ask question';
-}
-
-function setThreadView(active) {
-    document.body.classList.toggle('in-thread', active);
-    clear.hidden = !active;
-    suggestions.hidden = active;
-    heading.textContent = active ? 'Research thread' : 'Ask a question';
-    input.placeholder = active ? 'Ask another question about the papers…' : 'What would you like to know about these papers?';
+    clear.disabled = pending || !thread.childElementCount;
 }
 
 function renderAnswer(raw) {
@@ -69,7 +52,7 @@ function renderAnswer(raw) {
 
     // Keep math out of the Markdown parser and preserve literal formulas inside code.
     const math = [];
-    let marker = 'FOLIOMATH';
+    let marker = 'INLINEMATH';
     while (raw.includes(marker)) marker += 'X';
     const tokens = /```[\s\S]*?```|`[^`\n]*`|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\s$](?:[^$\n]*?[^\s$])?)\$/g;
     const markdown = raw.replace(tokens, (literal, displayDollar, displayBracket, inlineBracket, inlineDollar) => {
@@ -107,7 +90,7 @@ function renderAnswer(raw) {
 
 function sourceReferences(sources) {
     const list = element('div', 'reference-list');
-    list.append(element('h4', 'eyebrow', 'Source passages'));
+    list.append(element('h4', 'references-title', 'Source passages'));
     for (const source of sources) {
         const paper = source.paper || 'Research paper';
         const page = source.page || 'Page unavailable';
@@ -139,10 +122,10 @@ function sourceReferences(sources) {
 
 function showAnswer(panel, answer, sources, seconds) {
     const header = element('div', 'response-header');
-    header.append(element('h4', 'eyebrow', 'Answer'), element('span', 'response-time', seconds + 's'));
+    header.append(element('h4', 'response-title', 'Assistant'), element('span', 'response-time', seconds + 's'));
     panel.replaceChildren(header, renderAnswer(answer));
     if (sources.length) panel.append(sourceReferences(sources));
-    const copy = element('button', 'quiet-button answer-copy', 'Copy Markdown');
+    const copy = element('button', 'quiet-button answer-copy', 'Copy answer');
     copy.type = 'button';
     copy.addEventListener('click', async () => {
         try {
@@ -151,7 +134,7 @@ function showAnswer(panel, answer, sources, seconds) {
         } catch {
             copy.textContent = 'Copy unavailable';
         }
-        setTimeout(() => { copy.textContent = 'Copy Markdown'; }, 1800);
+        setTimeout(() => { copy.textContent = 'Copy answer'; }, 1800);
     });
     panel.append(copy);
 }
@@ -184,19 +167,18 @@ async function ask(question, panel) {
 
 function startQuestion(question) {
     if (pending || !question) return;
-    setThreadView(true);
+    suggestions.hidden = true;
     const turn = element('article', 'turn');
+    const user = element('div', 'user-message');
     const title = element('h3', 'turn-question', question);
-    title.tabIndex = -1;
+    user.append(element('p', 'speaker', 'You'), title);
     const panel = element('div', 'response');
     panel.setAttribute('aria-live', 'polite');
-    turn.append(title, panel);
+    turn.append(user, panel);
     thread.append(turn);
-    title.focus({ preventScroll: true });
-    if (turn.getBoundingClientRect().top < 0 || turn.getBoundingClientRect().top > window.innerHeight * .5) {
-        turn.scrollIntoView({ block: 'start' });
-    }
     ask(question, panel);
+    messages.scrollTop = messages.scrollHeight;
+    input.focus({ preventScroll: true });
 }
 
 form.addEventListener('submit', event => {
@@ -219,8 +201,9 @@ for (const button of suggestions.querySelectorAll('button')) {
 clear.addEventListener('click', () => {
     if (pending) return;
     thread.replaceChildren();
-    setThreadView(false);
+    suggestions.hidden = false;
+    messages.scrollTop = 0;
+    updateComposer();
     input.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
 });
 updateComposer();

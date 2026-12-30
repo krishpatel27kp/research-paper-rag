@@ -1,4 +1,4 @@
-# Folio — Research Paper QA
+# Research Paper Chatbot
 
 A document-grounded Retrieval-Augmented Generation (RAG) web application that answers technical questions strictly from two foundational AI research papers, backed by page-level source citations and expandable passage excerpts.
 
@@ -23,7 +23,7 @@ A document-grounded Retrieval-Augmented Generation (RAG) web application that an
 - **Verifiable Citations:** Every answer attaches clickable paper and page references at the bottom that expand to reveal the exact retrieved PDF chunks.
 - **Technical Rendering:** Cleanly renders Markdown tables, code blocks, and LaTeX equations.
 - **Hallucination Guardrail:** Enforces strict context-only generation and returns a clear fallback when the answer is not in the indexed papers.
-- **Research workspace:** Ask a question, expand a retrieved passage, and open the corresponding PDF page. The responsive interface includes light and dark themes and inline retry handling.
+- **Chat interface:** Ask questions about either paper, inspect the retrieved passages, and open both original PDFs. Each source link opens the page used for the answer.
 
 ## Tech Stack
 
