@@ -12,9 +12,6 @@ __pycache__/
 venv/
 .venv/
 
-# Generated vector database (rebuilt via notebook)
-Data/vector_store/
-
 # OS files
 .DS_Store
 Thumbs.db
